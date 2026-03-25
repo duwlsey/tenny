@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tenny — Music Producer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper-base: #f5f0e8;
+      --ink: #1a1a1a;
+      --ink-muted: #555;
+      --nav-h: 64px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      background-color: var(--paper-base);
+      color: var(--ink);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #ambient-light {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 50% 30%, rgba(255,200,80,0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      transition: background 0.5s ease;
+    }
+
+    nav, main, footer { position: relative; z-index: 2; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 60px);
+      background: rgba(245, 240, 232, 0.93);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(26,26,26,0.08);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 2vw, 28px);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      color: var(--ink);
+      padding: 6px 12px;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover { opacity: 0.5; }
+
+    .nav-links .btn-contact {
+      background: #1a1a1a;
+      color: #fff !important;
+      padding: 7px 16px;
+      border-radius: 3px;
+      letter-spacing: 0.07em;
+    }
+    .nav-links .btn-contact:hover { opacity: 0.75 !important; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 1px; }
+
+    /* INTRODUCTION */
+    #introduction {
+      display: flex;
+      align-items: center;
+      gap: clamp(30px, 6vw, 80px);
+      padding: calc(var(--nav-h) + clamp(40px, 8vw, 80px)) clamp(24px, 8vw, 100px) clamp(60px, 8vw, 100px);
+      min-height: 100vh;
+    }
+
+    .intro-text { flex: 1; min-width: 0; }
+
+    .intro-label {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.72rem, 1.4vw, 0.85rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .intro-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 28px;
+      color: var(--ink);
+    }
+    .intro-name em { font-style: italic; font-weight: 400; }
+
+    .intro-divider {
+      width: 48px; height: 2px;
+      background: var(--ink);
+      margin-bottom: 28px;
+      opacity: 0.2;
+    }
+
+    .intro-tagline {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+      line-height: 1.8;
+      color: var(--ink-muted);
+      max-width: 420px;
+    }
+
+    .intro-image-wrap {
+      flex: 0 0 clamp(220px, 38vw, 440px);
+      height: clamp(280px, 50vw, 560px);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    }
+    .intro-image-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      filter: sepia(8%) contrast(1.04);
+    }
+
+    /* THE MIX */
+    #the-mix {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--nav-h) + 60px) clamp(24px, 8vw, 100px) clamp(60px, 8vw, 100px);
+      min-height: 100vh;
+    }
+
+    .mix-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 56px;
+      text-align: center;
+    }
+
+    /* FADER */
+    .fader-wrap {
+      width: clamp(260px, 60vw, 560px);
+      position: relative;
+    }
+
+    .fader-rail {
+      width: 100%;
+      height: 28px;
+      background: linear-gradient(to bottom, #111 0%, #2a2a2a 30%, #444 50%, #2a2a2a 70%, #111 100%);
+      border-radius: 3px;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.7), 0 2px 6px rgba(0,0,0,0.5);
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .fader-rail::before {
+      content: '';
+      position: absolute;
+      left: 14px; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      height: 4px;
+      background: repeating-linear-gradient(to right, #0a0a0a 0px, #0a0a0a 2px, #333 2px, #333 8px);
+    }
+
+    .fader-track-fill {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 4px;
+      border-radius: 0;
+      background: rgba(255,200,80,0.7);
+      width: 0%;
+      transition: background 0.5s ease;
+      z-index: 1;
+    }
+
+    .fader-knob {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 54px;
+      cursor: grab;
+      z-index: 10;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fader-knob:active { cursor: grabbing; }
+
+    .knob-body {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #c8c8c8 0%, #e8e8e8 15%, #b0b0b0 35%, #888 55%, #a0a0a0 70%, #d0d0d0 85%, #b8b8b8 100%);
+      border-radius: 2px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 2px 4px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .knob-body::before {
+      content: '';
+      position: absolute;
+      left: 20%; right: 20%; top: 20%; bottom: 20%;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.18) 3px, rgba(0,0,0,0.18) 4px);
+    }
+    .knob-body::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 10%; bottom: 10%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, rgba(255,255,255,0.0), rgba(255,255,255,0.7) 30%, rgba(255,255,255,0.7) 70%, rgba(255,255,255,0.0));
+    }
+
+    .fader-hint {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.65rem, 1.2vw, 0.78rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 14px;
+      margin-bottom: 64px;
+      opacity: 0.6;
+    }
+
+    /* WORK LIST */
+    .work-list { width: 100%; max-width: 680px; text-align: left; }
+    .work-category { margin-bottom: 36px; }
+
+    .work-category h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+      color: var(--ink);
+      border-bottom: 1px solid rgba(26,26,26,0.12);
+      padding-bottom: 8px;
+    }
+
+    .work-category ul { list-style: none; padding: 0; }
+
+    .work-category li {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.78rem, 1.5vw, 0.9rem);
+      line-height: 1.85;
+      color: var(--ink-muted);
+      padding-left: 18px;
+      position: relative;
+    }
+    .work-category li::before { content: '—'; position: absolute; left: 0; opacity: 0.35; }
+
+    /* BEYOND */
+    #beyond {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 80vh;
+      padding: calc(var(--nav-h) + 60px) clamp(24px, 8vw, 100px) clamp(60px, 8vw, 100px);
+    }
+
+    .beyond-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.4rem, 3.8vw, 2.8rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 760px;
+      margin-bottom: 40px;
+      color: var(--ink);
+    }
+
+    .beyond-genres {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.72rem, 1.5vw, 0.9rem);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      opacity: 0.6;
+    }
+
+    /* FOOTER */
+    footer#contact {
+      background: #1a1a1a;
+      color: #e8e4d9;
+      padding: 48px clamp(24px, 8vw, 100px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #e8e4d9;
+    }
+
+    .footer-contact {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(0.7rem, 1.3vw, 0.82rem);
+      letter-spacing: 0.05em;
+      color: rgba(232,228,217,0.7);
+      text-align: center;
+    }
+    .footer-contact a {
+      color: rgba(232,228,217,0.85);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(232,228,217,0.2);
+      transition: border-color 0.2s;
+    }
+    .footer-contact a:hover { border-color: rgba(232,228,217,0.7); }
+
+    .footer-copy {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 0.68rem;
+      color: rgba(232,228,217,0.3);
+      letter-spacing: 0.08em;
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* MOBILE */
+    @media (max-width: 700px) {
+      .hamburger { display: flex; }
+
+      .nav-links {
+        position: fixed;
+        top: var(--nav-h); left: 0; right: 0;
+        background: rgba(245,240,232,0.97);
+        backdrop-filter: blur(10px);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px clamp(24px, 8vw, 60px) 28px;
+        gap: 4px;
+        transform: translateY(-110%);
+        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+        border-bottom: 1px solid rgba(26,26,26,0.1);
+        z-index: 99;
+      }
+      .nav-links.open { transform: translateY(0); }
+      .nav-links a { font-size: 1rem; padding: 10px 4px; width: 100%; }
+      .nav-links .btn-contact { margin-top: 8px; text-align: center; }
+
+      #introduction {
+        flex-direction: column-reverse;
+        padding-top: calc(var(--nav-h) + 30px);
+        gap: 28px;
+      }
+      .intro-image-wrap {
+        flex: none;
+        width: 100%;
+        height: clamp(220px, 65vw, 340px);
+      }
+
+      footer#contact { flex-direction: column; text-align: center; }
+      .footer-contact { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ambient-light"></div>
+
+  <nav>
+    <a class="nav-logo" onclick="goTo('introduction')">Tenny</a>
+    <button class="hamburger" id="hamburger" aria-label="메뉴" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a onclick="goTo('introduction');closeMenu()">Introduction</a></li>
+      <li><a onclick="goTo('the-mix');closeMenu()">The Mix</a></li>
+      <li><a onclick="goTo('beyond');closeMenu()">Beyond</a></li>
+      <li><a class="btn-contact" onclick="goTo('contact');closeMenu()">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <section id="introduction">
+      <div class="intro-text reveal">
+        <p class="intro-label">Music Producer</p>
+        <h1 class="intro-name">김태훈<br><em>Composer<br>&amp; Pianist</em></h1>
+        <div class="intro-divider"></div>
+        <p class="intro-tagline">From VR worlds to K-Pop hits,<br>I craft sounds that define the scene.</p>
+      </div>
+      <div class="intro-image-wrap reveal">
+        <img src="main.png" alt="김태훈 프로필" />
+      </div>
+    </section>
+
+    <section id="the-mix">
+      <h2 class="mix-title reveal">The Mix</h2>
+
+      <div class="fader-wrap reveal" id="fader-wrap">
+        <div class="fader-rail" id="fader-rail">
+          <div class="fader-track-fill" id="track-fill"></div>
+          <div class="fader-knob" id="fader-knob">
+            <div class="knob-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="fader-hint reveal">FADE into the music.</p>
+
+      <div class="work-list reveal">
+        <div class="work-category">
+          <h3>Jazz &amp; Piano</h3>
+          <ul>
+            <li>Jazz Piano Performances &amp; Arrangements</li>
+          </ul>
+        </div>
+        <div class="work-category">
+          <h3>Game Music &amp; Sound Design</h3>
+          <ul>
+            <li>Original Soundtrack &amp; Audio Design [Legendary Tales (VR)]</li>
+            <li>Commercial Game Audio Production</li>
+          </ul>
+        </div>
+        <div class="work-category">
+          <h3>K-pop &amp; Commercial Releases</h3>
+          <ul>
+            <li>Co-wrote, Co-composed the Track &amp; Solely Arrange [송윤형(iKON) It's CALL! 수록곡]</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="beyond">
+      <p class="beyond-quote reveal">
+        "Creating music that defines<br>unforgettable scenes,<br>beyond the boundaries of genre."
+      </p>
+      <p class="beyond-genres reveal">Jazz &nbsp;—&nbsp; Game &amp; Films &nbsp;—&nbsp; K-pop</p>
+    </section>
+
+  </main>
+
+  <footer id="contact">
+    <span class="footer-logo">Tenny</span>
+    <p class="footer-contact">
+      e-mail &nbsp;/&nbsp; <a href="mailto:zzipkim@gmail.com">zzipkim@gmail.com</a>
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      Instagram &nbsp;/&nbsp; <a href="https://instagram.com/tenny__p" target="_blank" rel="noopener">tenny__p</a>
+    </p>
+    <span class="footer-copy">&copy; 2026 김태훈</span>
+  </footer>
+
+  <audio id="audio-one" src="one.mp3" loop preload="none"></audio>
+  <audio id="audio-two" src="two.mp3" loop preload="none"></audio>
+  <audio id="audio-three" src="three.mp3" loop preload="none"></audio>
+
+  <script>
+    /* ── Scroll ── */
+    function goTo(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var navH = document.querySelector('nav').offsetHeight;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
+    }
+
+    /* ── Menu ── */
+    function toggleMenu() { document.getElementById('nav-links').classList.toggle('open'); }
+    function closeMenu()  { document.getElementById('nav-links').classList.remove('open'); }
+
+    /* ── Reveal ── */
+    function initReveal() {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(function(el) { el.classList.add('visible'); });
+        return;
+      }
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+      els.forEach(function(el) { obs.observe(el); });
+    }
+
+    /* ── Light ── */
+    var ambientEl = document.getElementById('ambient-light');
+    var trackFill = document.getElementById('track-fill');
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    var YELLOW = [255, 200, 80,  0.22];
+    var BLUE   = [60,  120, 255, 0.20];
+    var PURPLE = [160, 60,  255, 0.20];
+
+    function updateLight(t) {
+      var r, g, b, op;
+      if (t <= 0.5) {
+        var s = t * 2;
+        r = Math.round(lerp(YELLOW[0], BLUE[0], s));
+        g = Math.round(lerp(YELLOW[1], BLUE[1], s));
+        b = Math.round(lerp(YELLOW[2], BLUE[2], s));
+        op = lerp(YELLOW[3], BLUE[3], s);
+      } else {
+        var s2 = (t - 0.5) * 2;
+        r = Math.round(lerp(BLUE[0], PURPLE[0], s2));
+        g = Math.round(lerp(BLUE[1], PURPLE[1], s2));
+        b = Math.round(lerp(BLUE[2], PURPLE[2], s2));
+        op = lerp(BLUE[3], PURPLE[3], s2);
+      }
+      ambientEl.style.background =
+        'radial-gradient(ellipse 80% 70% at 50% 30%, rgba(' + r + ',' + g + ',' + b + ',' + op + ') 0%, transparent 70%)';
+      trackFill.style.background = 'rgba(' + r + ',' + g + ',' + b + ',0.8)';
+    }
+
+    /* ── Audio ── */
+    var audios = {
+      one:   document.getElementById('audio-one'),
+      two:   document.getElementById('audio-two'),
+      three: document.getElementById('audio-three')
+    };
+    var currentTrack = null;
+    var audioStarted = false;
+
+    function playTrack(name) {
+      if (currentTrack === name) return;
+      Object.keys(audios).forEach(function(k) { audios[k].pause(); audios[k].currentTime = 0; });
+      audios[name].play().catch(function() {});
+      currentTrack = name;
+    }
+
+    var THRESH = 0.05;
+    function updateAudio(t) {
+      if (!audioStarted) return;
+      if (t <= THRESH)                                   playTrack('one');
+      else if (t >= 0.5 - THRESH && t <= 0.5 + THRESH)  playTrack('two');
+      else if (t >= 1 - THRESH)                          playTrack('three');
+    }
+
+    /* ── Fader ── */
+    var rail   = document.getElementById('fader-rail');
+    var knob   = document.getElementById('fader-knob');
+    var KNOB_W = 44;
+    var isDragging = false;
+    var faderT = 0;
+
+    function getRailBounds() {
+      var rect = rail.getBoundingClientRect();
+      var pad = 14;
+      return { left: rect.left + pad + KNOB_W / 2, width: rect.width - pad * 2 - KNOB_W };
+    }
+
+    function setFaderFromT(t) {
+      t = Math.max(0, Math.min(1, t));
+      faderT = t;
+      var b = getRailBounds();
+      var railRect = rail.getBoundingClientRect();
+      var pxOffset = t * b.width;
+      var leftFromRail = (b.left - railRect.left) + pxOffset;
+      knob.style.left = leftFromRail + 'px';
+      trackFill.style.width = (leftFromRail - 14) + 'px';
+      updateLight(t);
+      updateAudio(t);
+    }
+
+    function tFromClientX(clientX) {
+      var b = getRailBounds();
+      return (clientX - b.left) / b.width;
+    }
+
+    knob.addEventListener('mousedown', function(e) { isDragging = true; audioStarted = true; e.preventDefault(); });
+    window.addEventListener('mousemove', function(e) { if (isDragging) setFaderFromT(tFromClientX(e.clientX)); });
+    window.addEventListener('mouseup', function() { isDragging = false; });
+
+    knob.addEventListener('touchstart', function(e) { isDragging = true; audioStarted = true; e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchmove', function(e) { if (isDragging) { setFaderFromT(tFromClientX(e.touches[0].clientX)); e.preventDefault(); } }, { passive: false });
+    window.addEventListener('touchend', function() { isDragging = false; });
+
+    rail.addEventListener('click', function(e) { audioStarted = true; setFaderFromT(tFromClientX(e.clientX)); });
+
+    /* ── Init ── */
+    window.addEventListener('load', function() {
+      setFaderFromT(0);
+      initReveal();
+    });
+    window.addEventListener('resize', function() { setFaderFromT(faderT); });
+  </script>
+</body>
+</html>
